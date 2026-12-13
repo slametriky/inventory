@@ -1,7 +1,6 @@
 import {
   Body,
   Controller,
-  Delete,
   Get,
   HttpCode,
   Param,
@@ -57,15 +56,6 @@ export class TransactionsController {
   @Post(':id/cancel')
   @HttpCode(200)
   cancel(
-    @Param('id', ParseUlidPipe) id: string,
-    @CurrentUser() user: AuthUser,
-  ) {
-    return this.transactionsService.cancel(id, user.id);
-  }
-
-  @Can(InventoryPolicy, 'manageTransaction')
-  @Delete(':id')
-  remove(
     @Param('id', ParseUlidPipe) id: string,
     @CurrentUser() user: AuthUser,
   ) {

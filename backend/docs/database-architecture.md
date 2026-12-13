@@ -103,6 +103,6 @@ Seluruh relasi memakai **`ON DELETE RESTRICT`** dan **`ON UPDATE CASCADE`** agar
 2. **Row-Level Locking pada Parent Product (`SELECT ... FOR UPDATE`)**: Sebelum menghitung saldo stok dan menulis ke `stock_movements`, backend mengunci baris `products` terkait dengan `SELECT id, name FROM products WHERE id IN (...) ORDER BY id ASC FOR UPDATE`. Transaksi konkuren untuk barang yang sama akan mengantre hingga transaksi aktif selesai.
 3. **Urutan Kunci Deterministik (`ORDER BY id ASC`)**: Mencegah *deadlock* ketika dua transaksi multi-barang mengunci kombinasi barang yang sama dengan urutan berbeda.
 4. **Immutable Reversal Ledger**:
-   - Pembatalan (`cancel` / `DELETE`) tidak menghapus baris `transactions` maupun `stock_movements`, melainkan menandai `is_canceled = true` dan mencatat baris `REVERSAL` dengan `type` kebalikan serta `reversal_of_id` unik.
+   - Pembatalan (`cancel`) tidak menghapus baris `transactions` maupun `stock_movements`, melainkan menandai `is_canceled = true` dan mencatat baris `REVERSAL` dengan `type` kebalikan serta `reversal_of_id` unik.
    - Perubahan (`PATCH`) membuat baris `REVERSAL` untuk movement aktif sebelumnya lalu menulis baris `NORMAL` yang baru setelah memvalidasi `currentStock + netDelta >= 0`.
    - Pembatalan transaksi `IN` ditolak (`409 Conflict`) apabila stok tersisa lebih kecil dari jumlah yang akan dikurangi balik.

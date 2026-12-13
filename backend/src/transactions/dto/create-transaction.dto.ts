@@ -2,10 +2,8 @@ import { Type } from 'class-transformer';
 import {
   ArrayMinSize,
   IsArray,
-  IsDateString,
   IsEnum,
   IsInt,
-  IsNotEmpty,
   IsOptional,
   IsString,
   MaxLength,
@@ -28,20 +26,10 @@ export class TransactionItemDto {
 }
 
 export class CreateTransactionDto {
-  @IsOptionalDefined()
-  @IsString()
-  @IsNotEmpty({ message: 'Nomor transaksi tidak boleh kosong' })
-  @MaxLength(50)
-  transactionNumber?: string;
-
   @IsEnum(TransactionType, { message: 'Tipe transaksi harus IN atau OUT' })
   type!: TransactionType;
 
   @IsOptionalDefined()
-  @IsDateString({}, { message: 'Format transactionDate harus ISO 8601' })
-  transactionDate?: string;
-
-  @IsOptional()
   @IsString()
   @IsUlid({ message: 'supplierId harus berupa ULID yang valid' })
   supplierId?: string | null;

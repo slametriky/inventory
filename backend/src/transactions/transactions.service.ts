@@ -153,7 +153,7 @@ export class TransactionsService {
     this.ensureNoDuplicateProducts(dto.items);
 
     return this.prisma.$transaction(async (tx) => {
-      await this.ensureSupplierExists(tx, dto.supplierId);
+      await this.ensureSupplierForType(tx, dto.type, dto.supplierId);
 
       const productIds = dto.items.map((item) => item.productId);
       const { productMap, stockMap } = await this.lockAndComputeStocks(
@@ -173,15 +173,11 @@ export class TransactionsService {
 
       const transaction = await tx.transaction.create({
         data: {
-          transactionNumber: dto.transactionNumber
-            ? dto.transactionNumber.trim().toUpperCase()
-            : generateTransactionNumber(dto.type),
+          transactionNumber: generateTransactionNumber(dto.type),
           type: dto.type,
           supplierId: dto.supplierId ?? null,
           userId,
-          transactionDate: dto.transactionDate
-            ? new Date(dto.transactionDate)
-            : new Date(),
+          transactionDate: new Date(),
           notes: dto.notes?.trim() ?? null,
         },
       });
@@ -250,16 +246,27 @@ export class TransactionsService {
         );
       }
 
-      if (dto.supplierId !== undefined) {
-        await this.ensureSupplierExists(tx, dto.supplierId);
-      }
+      const targetType = dto.type ?? existing.type;
+      const targetSupplierId =
+        targetType === TransactionType.IN
+          ? dto.supplierId !== undefined
+            ? dto.supplierId
+            : existing.supplierId
+          : null;
+
+      await this.ensureSupplierForType(
+        tx,
+        targetType,
+        targetType === TransactionType.OUT
+          ? dto.supplierId
+          : targetSupplierId,
+      );
 
       const hasStockMutationChange =
         (dto.type !== undefined && dto.type !== existing.type) ||
         dto.items !== undefined;
 
       if (hasStockMutationChange) {
-        const targetType = dto.type ?? existing.type;
         const targetItems: TransactionItemDto[] =
           dto.items ??
           existing.details
@@ -370,14 +377,10 @@ export class TransactionsService {
       return tx.transaction.update({
         where: { id },
         data: {
-          ...(dto.transactionNumber !== undefined
-            ? { transactionNumber: dto.transactionNumber.trim().toUpperCase() }
-            : {}),
           ...(dto.type !== undefined ? { type: dto.type } : {}),
-          ...(dto.transactionDate !== undefined
-            ? { transactionDate: new Date(dto.transactionDate) }
+          ...(dto.supplierId !== undefined || dto.type !== undefined
+            ? { supplierId: targetSupplierId }
             : {}),
-          ...(dto.supplierId !== undefined ? { supplierId: dto.supplierId } : {}),
           ...(dto.notes !== undefined
             ? { notes: dto.notes?.trim() ?? null }
             : {}),
@@ -491,6 +494,28 @@ export class TransactionsService {
     if (!supplier) {
       throw new BadRequestException(
         `Supplier dengan ID ${supplierId} tidak ditemukan`,
+      );
+    }
+  }
+
+  private async ensureSupplierForType(
+    tx: Prisma.TransactionClient,
+    type: TransactionType,
+    supplierId?: string | null,
+  ): Promise<void> {
+    if (type === TransactionType.IN) {
+      if (!supplierId) {
+        throw new BadRequestException(
+          'Supplier wajib diisi untuk transaksi barang masuk (IN)',
+        );
+      }
+      await this.ensureSupplierExists(tx, supplierId);
+      return;
+    }
+
+    if (supplierId !== undefined && supplierId !== null) {
+      throw new BadRequestException(
+        'Supplier tidak boleh diisi untuk transaksi barang keluar (OUT)',
       );
     }
   }

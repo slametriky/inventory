@@ -2,12 +2,10 @@ import { Type } from 'class-transformer';
 import {
   ArrayMinSize,
   IsArray,
-  IsDateString,
   IsEnum,
   IsOptional,
   IsString,
   MaxLength,
-  IsNotEmpty,
   ValidateNested,
 } from 'class-validator';
 import { IsOptionalDefined } from '../../common/validators/is-optional-defined.decorator.js';
@@ -17,18 +15,8 @@ import { TransactionItemDto } from './create-transaction.dto.js';
 
 export class UpdateTransactionDto {
   @IsOptionalDefined()
-  @IsString()
-  @IsNotEmpty({ message: 'Nomor transaksi tidak boleh kosong' })
-  @MaxLength(50)
-  transactionNumber?: string;
-
-  @IsOptionalDefined()
   @IsEnum(TransactionType, { message: 'Tipe transaksi harus IN atau OUT' })
   type?: TransactionType;
-
-  @IsOptionalDefined()
-  @IsDateString({}, { message: 'Format transactionDate harus ISO 8601' })
-  transactionDate?: string;
 
   @IsOptional()
   @IsString()

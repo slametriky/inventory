@@ -84,7 +84,7 @@ Base URL API: `http://localhost:3000/api`
 | Master Supplier | `GET /api/suppliers`, `POST/PATCH/DELETE` | Read: `ADMIN`/`STAFF`, Write: `ADMIN` |
 | Master Kategori | `GET /api/categories`, `GET /api/categories/:id`, `POST /api/categories`, `PATCH /api/categories/:id`, `DELETE /api/categories/:id` | Read: `ADMIN`/`STAFF`, Write: `ADMIN` |
 | Master Barang | `GET /api/products`, `GET /api/products/:id/movements`, `POST/PATCH/DELETE` | Read: `ADMIN`/`STAFF`, Write: `ADMIN` |
-| Transaksi Stok | `GET/POST /api/transactions`, `PATCH /api/transactions/:id`, `POST /api/transactions/:id/cancel`, `DELETE /api/transactions/:id` | Read & Create: `ADMIN`/`STAFF`, Update & Cancel: `ADMIN` |
+| Transaksi Stok | `GET/POST /api/transactions`, `PATCH /api/transactions/:id`, `POST /api/transactions/:id/cancel` | Read & Create: `ADMIN`/`STAFF`, Update & Cancel: `ADMIN` |
 
 ## Langkah Mencoba Alur Utama Aplikasi
 
