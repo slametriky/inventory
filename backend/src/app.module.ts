@@ -9,6 +9,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
 import { ProductsModule } from './products/products.module.js';
 import { SuppliersModule } from './suppliers/suppliers.module.js';
 import { TransactionsModule } from './transactions/transactions.module.js';
+import { CategoriesModule } from './categories/categories.module.js';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { TransactionsModule } from './transactions/transactions.module.js';
     }),
     AuthorizationModule.forRoot(),
     AuthModule,
+    CategoriesModule,
     SuppliersModule,
     ProductsModule,
     TransactionsModule,
