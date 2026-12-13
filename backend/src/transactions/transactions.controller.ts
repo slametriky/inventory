@@ -4,7 +4,6 @@ import {
   Get,
   HttpCode,
   Param,
-  Patch,
   Post,
   Query,
 } from '@nestjs/common';
@@ -15,7 +14,6 @@ import { InventoryPolicy } from '../auth/policies/inventory.policy.js';
 import { ParseUlidPipe } from '../common/pipes/parse-ulid.pipe.js';
 import { CreateTransactionDto } from './dto/create-transaction.dto.js';
 import { QueryTransactionsDto } from './dto/query-transactions.dto.js';
-import { UpdateTransactionDto } from './dto/update-transaction.dto.js';
 import { TransactionsService } from './transactions.service.js';
 
 @Controller('transactions')
@@ -41,15 +39,6 @@ export class TransactionsController {
     @CurrentUser() user: AuthUser,
   ) {
     return this.transactionsService.create(dto, user.id);
-  }
-
-  @Can(InventoryPolicy, 'manageTransaction')
-  @Patch(':id')
-  update(
-    @Param('id', ParseUlidPipe) id: string,
-    @Body() dto: UpdateTransactionDto,
-  ) {
-    return this.transactionsService.update(id, dto);
   }
 
   @Can(InventoryPolicy, 'manageTransaction')

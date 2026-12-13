@@ -280,29 +280,6 @@ describe('TransactionsService', () => {
     ).rejects.toThrow(BadRequestException);
   });
 
-  it('writes REVERSAL + new NORMAL movement on update and rejects negative stock', async () => {
-    const trx = await service.create(
-      {
-        type: TransactionType.OUT,
-        items: [{ productId: PROD_1, qty: 4 }],
-      },
-      USER_1,
-    );
-    expect(computeStock(PROD_1)).toBe(6);
-
-    await service.update(trx.id, {
-      items: [{ productId: PROD_1, qty: 7 }],
-    });
-    expect(computeStock(PROD_1)).toBe(3);
-
-    await expect(
-      service.update(trx.id, {
-        items: [{ productId: PROD_1, qty: 12 }],
-      }),
-    ).rejects.toThrow(BadRequestException);
-    expect(computeStock(PROD_1)).toBe(3);
-  });
-
   it('writes REVERSAL on cancel, restores OUT stock, and blocks canceling IN if stock already consumed', async () => {
     const trxIn = await service.create(
       {

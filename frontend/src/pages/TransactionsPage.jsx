@@ -117,20 +117,57 @@ export default function TransactionsPage() {
     load();
   }, [load]);
 
-  useEffect(() => {
-    Promise.all([
-      productsApi.list({ page: 1, limit: 200 }),
-      suppliersApi.list({ page: 1, limit: 200 }),
-    ])
-      .then(([productRes, supplierRes]) => {
-        setProducts(productRes.data ?? []);
-        setSuppliers(supplierRes.data ?? []);
-      })
-      .catch(() => {
-        setProducts([]);
-        setSuppliers([]);
+  // Backend membatasi `limit` maksimal 100, jadi ambil bertahap per halaman.
+  const fetchAll = useCallback(async (api) => {
+    const collected = [];
+    let currentPage = 1;
+    let totalPages = 1;
+
+    do {
+      const { data, meta: pageMeta } = await api.list({
+        page: currentPage,
+        limit: 100,
       });
+      collected.push(...(data ?? []));
+      totalPages = pageMeta?.totalPages ?? 1;
+      currentPage += 1;
+    } while (currentPage <= totalPages);
+
+    return collected;
   }, []);
+
+  const loadOptions = useCallback(async () => {
+    const [productResult, supplierResult] = await Promise.allSettled([
+      fetchAll(productsApi),
+      fetchAll(suppliersApi),
+    ]);
+
+    if (productResult.status === 'fulfilled') {
+      setProducts(productResult.value);
+    } else {
+      setProducts([]);
+      toast({
+        variant: 'destructive',
+        title: 'Gagal memuat daftar barang',
+        description: productResult.reason?.message,
+      });
+    }
+
+    if (supplierResult.status === 'fulfilled') {
+      setSuppliers(supplierResult.value);
+    } else {
+      setSuppliers([]);
+      toast({
+        variant: 'destructive',
+        title: 'Gagal memuat daftar supplier',
+        description: supplierResult.reason?.message,
+      });
+    }
+  }, [fetchAll, toast]);
+
+  useEffect(() => {
+    loadOptions();
+  }, [loadOptions]);
 
   const productMap = useMemo(
     () => new Map(products.map((product) => [product.id, product])),
@@ -245,6 +282,7 @@ export default function TransactionsPage() {
       }
       setDialogOpen(false);
       load();
+      loadOptions();
     } catch (err) {
       setFormError(err.message);
     } finally {
@@ -260,6 +298,7 @@ export default function TransactionsPage() {
       toast({ variant: 'success', title: 'Transaksi dibatalkan' });
       setCancelTarget(null);
       load();
+      loadOptions();
     } catch (err) {
       toast({
         variant: 'destructive',
@@ -544,12 +583,19 @@ export default function TransactionsPage() {
                       </Label>
                       <Select
                         value={item.productId}
+                        disabled={products.length === 0}
                         onValueChange={(value) =>
                           updateItem(index, { productId: value })
                         }
                       >
                         <SelectTrigger>
-                          <SelectValue placeholder="Pilih barang" />
+                          <SelectValue
+                            placeholder={
+                              products.length === 0
+                                ? 'Belum ada barang'
+                                : 'Pilih barang'
+                            }
+                          />
                         </SelectTrigger>
                         <SelectContent>
                           {products.map((product) => (
