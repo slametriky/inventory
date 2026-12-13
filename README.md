@@ -200,7 +200,7 @@ Semua request memakai header `Authorization: Bearer <accessToken>` dan `Content-
 | Master Supplier | `GET /api/suppliers`, `POST/PATCH/DELETE` | Read: `ADMIN`/`STAFF`, Write: `ADMIN` |
 | Master Kategori | `GET /api/categories`, `GET /api/categories/:id`, `POST/PATCH/DELETE` | Read: `ADMIN`/`STAFF`, Write: `ADMIN` |
 | Master Barang | `GET /api/products`, `GET /api/products/:id/movements`, `POST/PATCH/DELETE` | Read: `ADMIN`/`STAFF`, Write: `ADMIN` |
-| Transaksi Stok | `GET/POST /api/transactions`, `PATCH /api/transactions/:id`, `POST /api/transactions/:id/cancel` | Read & Create: `ADMIN`/`STAFF`, Update & Cancel: `ADMIN` |
+| Transaksi Stok | `GET /api/transactions`, `GET /api/transactions/:id`, `POST /api/transactions`, `POST /api/transactions/:id/cancel` | Read & Create: `ADMIN`/`STAFF`, Cancel: `ADMIN` |
 
 ### Peran
 
@@ -239,26 +239,3 @@ field yang sesuai.
 - Profil aktif: `GET /api/auth/me`.
 - Respons `401` otomatis menghapus sesi dan mengarahkan ke `/login`.
 
----
-
-## Pengujian & Pemeriksaan
-
-Backend:
-
-```bash
-cd backend
-npm run build
-npm run lint
-npm test
-npm run test:e2e
-```
-
-Frontend:
-
-```bash
-cd frontend
-npm run lint
-npm run build
-```
-
----
