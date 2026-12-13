@@ -1,5 +1,5 @@
 import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
-import { IsUlid } from '../../common/validators/is-ulid.decorator.js';
+import { IsRequiredUlid } from '../../common/validators/is-required-ulid.decorator.js';
 
 export class CreateProductDto {
   @IsString()
@@ -7,7 +7,9 @@ export class CreateProductDto {
   @MaxLength(150)
   name!: string;
 
-  @IsString()
-  @IsUlid({ message: 'categoryId harus berupa ULID yang valid' })
+  @IsRequiredUlid({
+    requiredMessage: 'Kategori wajib diisi',
+    invalidMessage: 'categoryId harus berupa ULID yang valid',
+  })
   categoryId!: string;
 }

@@ -1,6 +1,6 @@
 import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
 import { IsOptionalDefined } from '../../common/validators/is-optional-defined.decorator.js';
-import { IsUlid } from '../../common/validators/is-ulid.decorator.js';
+import { IsRequiredUlid } from '../../common/validators/is-required-ulid.decorator.js';
 
 export class UpdateProductDto {
   @IsOptionalDefined()
@@ -10,7 +10,9 @@ export class UpdateProductDto {
   name?: string;
 
   @IsOptionalDefined()
-  @IsString()
-  @IsUlid({ message: 'categoryId harus berupa ULID yang valid' })
+  @IsRequiredUlid({
+    requiredMessage: 'Kategori tidak boleh kosong',
+    invalidMessage: 'categoryId harus berupa ULID yang valid',
+  })
   categoryId?: string;
 }
