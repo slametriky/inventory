@@ -4,7 +4,6 @@ import {
   ArrowUpFromLine,
   Ban,
   Eye,
-  Pencil,
   Plus,
   Search,
   Trash2,
@@ -78,7 +77,6 @@ export default function TransactionsPage() {
   const [suppliers, setSuppliers] = useState([]);
 
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(emptyForm);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
@@ -175,36 +173,9 @@ export default function TransactionsPage() {
   );
 
   const openCreate = () => {
-    setEditing(null);
     setForm(emptyForm());
     setFormError('');
     setDialogOpen(true);
-  };
-
-  const openEdit = async (trx) => {
-    setFormError('');
-    setEditing(trx);
-    setDialogOpen(true);
-    try {
-      const { data } = await transactionsApi.detail(trx.id);
-      setEditing(data);
-      setForm({
-        type: data.type,
-        supplierId: data.supplierId ?? '',
-        notes: data.notes ?? '',
-        items: (data.details ?? []).map((item) => ({
-          productId: item.productId,
-          qty: String(item.qty),
-        })),
-      });
-    } catch (err) {
-      toast({
-        variant: 'destructive',
-        title: 'Gagal memuat detail transaksi',
-        description: err.message,
-      });
-      setDialogOpen(false);
-    }
   };
 
   const openDetail = async (trx) => {
@@ -273,13 +244,8 @@ export default function TransactionsPage() {
         return;
       }
 
-      if (editing) {
-        await transactionsApi.update(editing.id, payload);
-        toast({ variant: 'success', title: 'Transaksi diperbarui' });
-      } else {
-        await transactionsApi.create(payload);
-        toast({ variant: 'success', title: 'Transaksi dibuat' });
-      }
+      await transactionsApi.create(payload);
+      toast({ variant: 'success', title: 'Transaksi dibuat' });
       setDialogOpen(false);
       load();
       loadOptions();
@@ -448,24 +414,14 @@ export default function TransactionsPage() {
                             <Eye className="h-4 w-4" />
                           </Button>
                           {isAdmin && !trx.isCanceled && (
-                            <>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                title="Ubah"
-                                onClick={() => openEdit(trx)}
-                              >
-                                <Pencil className="h-4 w-4" />
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                title="Batalkan"
-                                onClick={() => setCancelTarget(trx)}
-                              >
-                                <Ban className="h-4 w-4 text-destructive" />
-                              </Button>
-                            </>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              title="Batalkan"
+                              onClick={() => setCancelTarget(trx)}
+                            >
+                              <Ban className="h-4 w-4 text-destructive" />
+                            </Button>
                           )}
                         </div>
                       </TableCell>
@@ -491,9 +447,7 @@ export default function TransactionsPage() {
         <DialogContent className="max-w-3xl">
           <form onSubmit={handleSubmit}>
             <DialogHeader>
-              <DialogTitle>
-                {editing ? 'Ubah Transaksi' : 'Transaksi Baru'}
-              </DialogTitle>
+              <DialogTitle>Transaksi Baru</DialogTitle>
               <DialogDescription>
                 Supplier wajib diisi untuk transaksi masuk (IN) dan tidak
                 digunakan pada transaksi keluar (OUT).
