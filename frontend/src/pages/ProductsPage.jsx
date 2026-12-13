@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { History, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { History, Pencil, Plus, RotateCcw, Search, Trash2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -388,6 +388,20 @@ export default function ProductsPage() {
               {movementTarget?.name} — stok saat ini{' '}
               {formatNumber(movementTarget?.stock)}
             </DialogDescription>
+            <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-muted-foreground">
+              <span className="flex items-center gap-1">
+                <Badge variant="outline">NORMAL</Badge>
+                transaksi aktif
+              </span>
+              <span className="flex items-center gap-1">
+                <Badge variant="secondary">DIBATALKAN</Badge>
+                transaksi dibatalkan
+              </span>
+              <span className="flex items-center gap-1">
+                <Badge variant="destructive">PEMBATALAN</Badge>
+                pengembalian stok
+              </span>
+            </div>
           </DialogHeader>
 
           {movementLoading ? (
@@ -405,32 +419,57 @@ export default function ProductsPage() {
                     <TableHead>Tanggal</TableHead>
                     <TableHead>No. Transaksi</TableHead>
                     <TableHead>Tipe</TableHead>
+                    <TableHead>Status</TableHead>
                     <TableHead className="text-right">Qty</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {movements.map((movement) => (
-                    <TableRow key={movement.id}>
-                      <TableCell className="text-sm text-muted-foreground">
-                        {formatDate(movement.createdAt)}
-                      </TableCell>
-                      <TableCell className="font-mono text-xs text-muted-foreground">
-                        {movement.transaction?.transactionNumber ?? '-'}
-                      </TableCell>
-                      <TableCell>
-                        <Badge
-                          variant={
-                            movement.type === 'IN' ? 'success' : 'warning'
-                          }
-                        >
-                          {movement.type}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {formatNumber(movement.qty)}
-                      </TableCell>
-                    </TableRow>
-                  ))}
+                  {movements.map((movement) => {
+                    const isReversal =
+                      movement.movementType === 'REVERSAL' ||
+                      Boolean(movement.reversalOfId);
+                    const isCanceled = Boolean(
+                      movement.transaction?.isCanceled,
+                    );
+
+                    return (
+                      <TableRow
+                        key={movement.id}
+                        className={isReversal ? 'bg-muted/40' : undefined}
+                      >
+                        <TableCell className="text-sm text-muted-foreground">
+                          {formatDate(movement.createdAt)}
+                        </TableCell>
+                        <TableCell className="font-mono text-xs text-muted-foreground">
+                          {movement.transaction?.transactionNumber ?? '-'}
+                        </TableCell>
+                        <TableCell>
+                          <Badge
+                            variant={
+                              movement.type === 'IN' ? 'success' : 'warning'
+                            }
+                          >
+                            {movement.type}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          {isReversal ? (
+                            <Badge variant="destructive" className="gap-1">
+                              <RotateCcw className="h-3 w-3" />
+                              PEMBATALAN
+                            </Badge>
+                          ) : isCanceled ? (
+                            <Badge variant="secondary">DIBATALKAN</Badge>
+                          ) : (
+                            <Badge variant="outline">NORMAL</Badge>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          {formatNumber(movement.qty)}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
                 </TableBody>
               </Table>
             </div>
