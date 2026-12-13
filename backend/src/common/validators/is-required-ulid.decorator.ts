@@ -24,11 +24,11 @@ export function IsRequiredUlid(
   const invalidMessage =
     validationOptions?.invalidMessage ?? 'Format ID ULID tidak valid';
 
-  return (object: object, propertyName: string) => {
+  return (object: object, propertyName: string | symbol) => {
     registerDecorator({
       name: 'isRequiredUlid',
       target: object.constructor,
-      propertyName,
+      propertyName: propertyName as string,
       options: validationOptions,
       validator: {
         validate(value: unknown): boolean {
