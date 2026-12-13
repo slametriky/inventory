@@ -209,27 +209,6 @@ Semua request memakai header `Authorization: Bearer <accessToken>` dan `Content-
 | `ADMIN` | Semua operasi (master data, transaksi, pembatalan, pengguna) |
 | `STAFF` | Melihat master data, melihat & membuat transaksi |
 
-### Aturan Transaksi Penting
-
-- `transactionNumber` dan `transactionDate` **dibuat backend**, tidak dikirim dari frontend.
-- `supplierId` **wajib** untuk `type: "IN"` dan **dilarang** untuk `type: "OUT"`.
-- Tidak ada endpoint `DELETE` transaksi. Pembatalan memakai `POST /:id/cancel` dan mengembalikan stok; baris transaksi tetap tersimpan dengan `isCanceled: true`.
-- Status transaksi dibaca dari field boolean `isCanceled`, bukan string `status`.
-- Detail barang pada respons transaksi ada di field `details`.
-
-### Format Respons
-
-Semua respons dibungkus `{ success: true, data }`. Untuk endpoint berpaginasi, `data`
-berisi array item dan `meta` berisi `{ page, limit, total, totalPages }`. Interceptor
-axios di frontend menormalkan keduanya menjadi `{ data, meta, status }`.
-
-### Catatan Validasi
-
-Backend memakai `ValidationPipe` dengan `whitelist` dan `forbidNonWhitelisted`. Mengirim
-field yang tidak dikenal pada DTO akan menghasilkan `400`. Pastikan payload hanya berisi
-field yang sesuai.
-
----
 
 ## Autentikasi (Frontend)
 
