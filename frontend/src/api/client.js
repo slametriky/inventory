@@ -1,7 +1,8 @@
 import axios from 'axios';
 
 const TOKEN_KEY = 'inventory_token';
-const USER_KEY = 'inventory_user';
+// Key lama, hanya dipakai untuk membersihkan sisa data di browser pengguna.
+const LEGACY_USER_KEY = 'inventory_user';
 
 export const tokenStorage = {
   get: () => localStorage.getItem(TOKEN_KEY),
@@ -9,18 +10,10 @@ export const tokenStorage = {
   clear: () => localStorage.removeItem(TOKEN_KEY),
 };
 
-export const userStorage = {
-  get: () => {
-    const raw = localStorage.getItem(USER_KEY);
-    if (!raw) return null;
-    try {
-      return JSON.parse(raw);
-    } catch {
-      return null;
-    }
-  },
-  set: (user) => localStorage.setItem(USER_KEY, JSON.stringify(user)),
-  clear: () => localStorage.removeItem(USER_KEY),
+// Profil user TIDAK disimpan di localStorage. Sumber kebenaran adalah
+// GET /auth/me, sehingga role tidak bisa dimanipulasi dari sisi klien.
+export const clearLegacyUserStorage = () => {
+  localStorage.removeItem(LEGACY_USER_KEY);
 };
 
 const client = axios.create({
@@ -54,7 +47,7 @@ client.interceptors.response.use(
 
     if (status === 401) {
       tokenStorage.clear();
-      userStorage.clear();
+      clearLegacyUserStorage();
       if (!window.location.pathname.startsWith('/login')) {
         window.location.assign('/login');
       }

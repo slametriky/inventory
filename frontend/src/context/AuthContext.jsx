@@ -1,13 +1,55 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 
 import { authApi } from '@/api/auth';
-import { tokenStorage, userStorage } from '@/api/client';
+import { clearLegacyUserStorage, tokenStorage } from '@/api/client';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => userStorage.get());
+  const [user, setUser] = useState(null);
   const [token, setToken] = useState(() => tokenStorage.get());
+  const [initializing, setInitializing] = useState(() => Boolean(tokenStorage.get()));
+
+  // Profil & role selalu diambil dari server (GET /auth/me).
+  // Tidak ada data user yang disimpan di localStorage, sehingga role
+  // tidak bisa dimanipulasi dari sisi klien.
+  useEffect(() => {
+    clearLegacyUserStorage();
+
+    if (!token) {
+      setUser(null);
+      setInitializing(false);
+      return;
+    }
+
+    let active = true;
+    setInitializing(true);
+
+    authApi
+      .me()
+      .then(({ data }) => {
+        if (!active) return;
+        setUser(data ?? null);
+      })
+      .catch(() => {
+        // 401 sudah ditangani interceptor (clear token + redirect ke /login).
+        if (active) setUser(null);
+      })
+      .finally(() => {
+        if (active) setInitializing(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [token]);
 
   const login = useCallback(async (credentials) => {
     const { data } = await authApi.login(credentials);
@@ -19,7 +61,6 @@ export function AuthProvider({ children }) {
       setToken(accessToken);
     }
     if (profile) {
-      userStorage.set(profile);
       setUser(profile);
     }
     return data;
@@ -27,7 +68,7 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(() => {
     tokenStorage.clear();
-    userStorage.clear();
+    clearLegacyUserStorage();
     setToken(null);
     setUser(null);
   }, []);
@@ -36,13 +77,14 @@ export function AuthProvider({ children }) {
     () => ({
       user,
       token,
+      initializing,
       isAuthenticated: Boolean(token),
       isAdmin: user?.role === 'ADMIN',
       login,
       logout,
       setUser,
     }),
-    [user, token, login, logout],
+    [user, token, initializing, login, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
