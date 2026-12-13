@@ -99,10 +99,10 @@ Seluruh relasi memakai **`ON DELETE RESTRICT`** dan **`ON UPDATE CASCADE`** agar
 
 ## 4. Menjaga Saldo Stok Sinkron & Anti-Minus Saat Transaksi Bersamaan
 
-1. **Database Transaction (`ACID`)**: Proses simpan, ubah, dan pembatalan transaksi berjalan dalam satu `prisma.$transaction(...)`.
+1. **Database Transaction (`ACID`)**: Proses simpan dan pembatalan transaksi berjalan dalam satu `prisma.$transaction(...)`.
 2. **Row-Level Locking pada Parent Product (`SELECT ... FOR UPDATE`)**: Sebelum menghitung saldo stok dan menulis ke `stock_movements`, backend mengunci baris `products` terkait dengan `SELECT id, name FROM products WHERE id IN (...) ORDER BY id ASC FOR UPDATE`. Transaksi konkuren untuk barang yang sama akan mengantre hingga transaksi aktif selesai.
 3. **Urutan Kunci Deterministik (`ORDER BY id ASC`)**: Mencegah *deadlock* ketika dua transaksi multi-barang mengunci kombinasi barang yang sama dengan urutan berbeda.
 4. **Immutable Reversal Ledger**:
    - Pembatalan (`cancel`) tidak menghapus baris `transactions` maupun `stock_movements`, melainkan menandai `is_canceled = true` dan mencatat baris `REVERSAL` dengan `type` kebalikan serta `reversal_of_id` unik.
-   - Perubahan (`PATCH`) membuat baris `REVERSAL` untuk movement aktif sebelumnya lalu menulis baris `NORMAL` yang baru setelah memvalidasi `currentStock + netDelta >= 0`.
+   - Transaksi yang sudah tersimpan **tidak dapat diubah** (tidak ada endpoint `PATCH`/update). Koreksi dilakukan dengan membatalkan transaksi lama lalu membuat transaksi baru, sehingga setiap perubahan stok selalu punya jejak audit.
    - Pembatalan transaksi `IN` ditolak (`409 Conflict`) apabila stok tersisa lebih kecil dari jumlah yang akan dikurangi balik.
