@@ -26,10 +26,11 @@ describe('InventoryPolicy', () => {
     expect(policy.before(null)).toBeUndefined();
   });
 
-  it('allows STAFF to read master, read transactions, and create transactions', () => {
+  it('allows STAFF to read master, read transactions, create and cancel transactions', () => {
     expect(policy.readMaster(staff)).toBe(true);
     expect(policy.readTransaction(staff)).toBe(true);
     expect(policy.createTransaction(staff)).toBe(true);
+    expect(policy.cancelTransaction(staff)).toBe(true);
   });
 
   it('denies STAFF from modifying master data, modifying transactions, or managing users', () => {
@@ -43,6 +44,7 @@ describe('InventoryPolicy', () => {
     expect(policy.manageMaster(null)).toBe(false);
     expect(policy.readTransaction(null)).toBe(false);
     expect(policy.createTransaction(null)).toBe(false);
+    expect(policy.cancelTransaction(null)).toBe(false);
     expect(policy.manageTransaction(null)).toBe(false);
     expect(policy.manageUsers(null)).toBe(false);
   });

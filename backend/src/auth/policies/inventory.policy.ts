@@ -27,6 +27,10 @@ export class InventoryPolicy implements PolicyBefore<AuthUser> {
     return user !== null;
   }
 
+  cancelTransaction(user: AuthUser | null): boolean {
+    return user !== null;
+  }
+
   manageTransaction(user: AuthUser | null): boolean {
     return user?.role === UserRole.ADMIN;
   }

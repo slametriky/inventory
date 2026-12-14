@@ -41,7 +41,7 @@ export class TransactionsController {
     return this.transactionsService.create(dto, user.id);
   }
 
-  @Can(InventoryPolicy, 'manageTransaction')
+  @Can(InventoryPolicy, 'cancelTransaction')
   @Post(':id/cancel')
   @HttpCode(200)
   cancel(
