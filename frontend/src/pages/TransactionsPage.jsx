@@ -171,6 +171,20 @@ export default function TransactionsPage() {
     [products],
   );
 
+  // Barang yang sudah dipilih di baris lain tidak ditampilkan lagi,
+  // agar satu barang tidak bisa ditambahkan dua kali dalam satu transaksi.
+  const availableProductsFor = useCallback(
+    (index) => {
+      const selectedElsewhere = new Set(
+        form.items
+          .filter((item, i) => i !== index && item.productId)
+          .map((item) => item.productId),
+      );
+      return products.filter((product) => !selectedElsewhere.has(product.id));
+    },
+    [form.items, products],
+  );
+
   const openCreate = () => {
     setForm(emptyForm());
     setFormError('');
@@ -528,61 +542,65 @@ export default function TransactionsPage() {
                   </Button>
                 </div>
 
-                {form.items.map((item, index) => (
-                  <div key={index} className="flex items-end gap-2">
-                    <div className="flex-1 space-y-1">
-                      <Label className="text-xs text-muted-foreground">
-                        Barang
-                      </Label>
-                      <Select
-                        value={item.productId}
-                        disabled={products.length === 0}
-                        onValueChange={(value) =>
-                          updateItem(index, { productId: value })
-                        }
+                {form.items.map((item, index) => {
+                  const rowProducts = availableProductsFor(index);
+                  return (
+                    <div key={index} className="flex items-end gap-2">
+                      <div className="flex-1 space-y-1">
+                        <Label className="text-xs text-muted-foreground">
+                          Barang
+                        </Label>
+                        <Select
+                          value={item.productId}
+                          disabled={rowProducts.length === 0}
+                          onValueChange={(value) =>
+                            updateItem(index, { productId: value })
+                          }
+                        >
+                          <SelectTrigger>
+                            <SelectValue
+                              placeholder={
+                                rowProducts.length === 0
+                                  ? 'Semua barang sudah dipilih'
+                                  : 'Pilih barang'
+                              }
+                            />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {rowProducts.map((product) => (
+                              <SelectItem key={product.id} value={product.id}>
+                                {product.name} — stok{' '}
+                                {formatNumber(product.stock)}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="w-28 space-y-1">
+                        <Label className="text-xs text-muted-foreground">
+                          Qty
+                        </Label>
+                        <Input
+                          type="number"
+                          min="1"
+                          value={item.qty}
+                          onChange={(e) =>
+                            updateItem(index, { qty: e.target.value })
+                          }
+                        />
+                      </div>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        disabled={form.items.length === 1}
+                        onClick={() => removeItem(index)}
                       >
-                        <SelectTrigger>
-                          <SelectValue
-                            placeholder={
-                              products.length === 0
-                                ? 'Belum ada barang'
-                                : 'Pilih barang'
-                            }
-                          />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {products.map((product) => (
-                            <SelectItem key={product.id} value={product.id}>
-                              {product.name} — stok {formatNumber(product.stock)}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                      </Button>
                     </div>
-                    <div className="w-28 space-y-1">
-                      <Label className="text-xs text-muted-foreground">
-                        Qty
-                      </Label>
-                      <Input
-                        type="number"
-                        min="1"
-                        value={item.qty}
-                        onChange={(e) =>
-                          updateItem(index, { qty: e.target.value })
-                        }
-                      />
-                    </div>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      disabled={form.items.length === 1}
-                      onClick={() => removeItem(index)}
-                    >
-                      <Trash2 className="h-4 w-4 text-destructive" />
-                    </Button>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
 
               <div className="space-y-2">
