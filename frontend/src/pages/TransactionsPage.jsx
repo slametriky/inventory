@@ -60,7 +60,6 @@ const emptyForm = () => ({
 });
 
 export default function TransactionsPage() {
-  const { isAdmin } = useAuth();
   const { toast } = useToast();
 
   const [items, setItems] = useState([]);
@@ -413,7 +412,7 @@ export default function TransactionsPage() {
                           >
                             <Eye className="h-4 w-4" />
                           </Button>
-                          {isAdmin && !trx.isCanceled && (
+                          {!trx.isCanceled && (
                             <Button
                               variant="ghost"
                               size="icon"
