@@ -59,7 +59,8 @@ inventory/
 
 ### Prasyarat
 
-- Node.js >= 22 (backend) / 20+ (frontend)
+- Node.js 22 (backend & frontend)
+- npm 11 (backend & frontend)
 - MySQL Server (disarankan MySQL 8.0+) atau MariaDB yang sudah aktif
 
 ### 1. Backend
@@ -149,11 +150,11 @@ Aplikasi tersedia di `http://localhost:5173`.
    tambahkan barang + qty (mis. `4`) → simpan. Stok berkurang.
 5. **Tes validasi stok kurang**: buat transaksi **Keluar (OUT)** dengan qty melebihi
    stok (mis. `999`) → muncul notifikasi error `400` dan stok tidak berubah.
-6. **Pembatalan (Admin)**: pada daftar transaksi, klik aksi *Batalkan* → konfirmasi.
+6. **Pembatalan (Admin & Staff)**: pada daftar transaksi, klik aksi *Batalkan* → konfirmasi.
    Transaksi ditandai batal dan stok kembali seperti sebelum transaksi.
 7. **Uji hak akses**: login sebagai Staff (`staff@gmail.com` / `Staff123!`) → tombol
-   tambah/ubah/hapus master data dan pembatalan transaksi tidak tampil, dan menu
-   **Pengguna** tidak dapat diakses.
+   tambah/ubah/hapus master data tidak tampil, dan menu **Pengguna** tidak dapat diakses.
+   Staff tetap dapat membuat transaksi dan membatalkan transaksi.
 
 ### Via API (Backend)
 
@@ -183,8 +184,8 @@ Semua request memakai header `Authorization: Bearer <accessToken>` dan `Content-
 6. **Uji Hak Akses Staff**:
    - Login sebagai Staff (`staff@gmail.com` / `Staff123!`).
    - `POST /api/products`, `POST /api/categories`, atau `DELETE /api/products/:id` → ditolak `403 Forbidden`.
-   - Staff tetap boleh melihat master data dan membuat transaksi `IN`/`OUT`.
-7. **Pembatalan Transaksi (Admin)**:
+   - Staff tetap boleh melihat master data, membuat transaksi `IN`/`OUT`, dan membatalkan transaksi.
+7. **Pembatalan Transaksi (Admin & Staff)**:
    - `POST /api/transactions/:id/cancel` pada transaksi `OUT` `qty: 4` → `isCanceled: true`, `StockMovement` mencatat `REVERSAL`, stok kembali menjadi `10`.
    - Riwayat pergerakan stok: `GET /api/products/:id/movements`.
 
@@ -200,14 +201,14 @@ Semua request memakai header `Authorization: Bearer <accessToken>` dan `Content-
 | Master Supplier | `GET /api/suppliers`, `POST/PATCH/DELETE` | Read: `ADMIN`/`STAFF`, Write: `ADMIN` |
 | Master Kategori | `GET /api/categories`, `GET /api/categories/:id`, `POST/PATCH/DELETE` | Read: `ADMIN`/`STAFF`, Write: `ADMIN` |
 | Master Barang | `GET /api/products`, `GET /api/products/:id/movements`, `POST/PATCH/DELETE` | Read: `ADMIN`/`STAFF`, Write: `ADMIN` |
-| Transaksi Stok | `GET /api/transactions`, `GET /api/transactions/:id`, `POST /api/transactions`, `POST /api/transactions/:id/cancel` | Read & Create: `ADMIN`/`STAFF`, Cancel: `ADMIN` |
+| Transaksi Stok | `GET /api/transactions`, `GET /api/transactions/:id`, `POST /api/transactions`, `POST /api/transactions/:id/cancel` | Read, Create & Cancel: `ADMIN`/`STAFF` |
 
 ### Peran
 
 | Peran | Kemampuan |
 | --- | --- |
 | `ADMIN` | Semua operasi (master data, transaksi, pembatalan, pengguna) |
-| `STAFF` | Melihat master data, melihat & membuat transaksi |
+| `STAFF` | Melihat master data, melihat & membuat transaksi, membatalkan transaksi |
 
 
 ## Autentikasi (Frontend)
